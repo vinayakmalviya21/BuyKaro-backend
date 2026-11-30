@@ -54,6 +54,12 @@ const createOrderPayment = async (req, res) => {
 
   // create order
   try {
+    if (!instance) {
+      return res.status(500).json({
+        success: false,
+        message: "Razorpay is not configured on the server. Please set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in environment variables.",
+      });
+    }
     const paymentResponse = await instance.orders.create(options);
     const { orderItems, shippingAddress, totalPrice } = req.body;
 

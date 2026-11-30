@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -10,14 +9,25 @@ const app = express();
 
 app.use(cors({
     origin: "*",
-    methods: ["GET", "POST", "PUT", "DELETE"]
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json());
 
+// Root health check endpoint
 app.get("/", (req, res) => {
     res.status(200).json({
+        status: "success",
         message: "BuyKaro backend is running!"
+    });
+});
+
+// API health check endpoint
+app.get("/api", (req, res) => {
+    res.status(200).json({
+        status: "success",
+        message: "BuyKaro API is running!"
     });
 });
 
@@ -33,12 +43,21 @@ app.use("/api", async (req, res, next) => {
 
 app.use("/api", MainRouter);
 
+// 404 handler for unmatched routes
+app.use((req, res) => {
+    res.status(404).json({
+        status: "error",
+        message: `Route ${req.originalUrl} not found on this server`
+    });
+});
+
 // Central error handler
 app.use((err, req, res, next) => {
     console.error("API Error:", err);
 
-    res.status(500).json({
-        message: "Internal Server Error"
+    res.status(err.status || 500).json({
+        status: "error",
+        message: err.message || "Internal Server Error"
     });
 });
 
@@ -55,6 +74,6 @@ if (require.main === module) {
             console.error("Failed to start server:", error);
             process.exit(1);
         });
-} else {
-    module.exports = app;
 }
+
+module.exports = app;
